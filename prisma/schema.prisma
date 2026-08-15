@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Cliente {
+  id              Int       @id @default(autoincrement())
+  nombre          String
+  telefono        String    @unique
+  email           String?
+  fechaNacimiento DateTime?
+  instagram       String?
+  direccion       String?
+  alergias        String?
+  enfermedades    String?
+  notas           String?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  citas    Cita[]
+  tatuajes Tatuaje[]
+}
+
+model Cita {
+  id Int @id @default(autoincrement())
+
+  fecha    DateTime
+  duracion Int @default(120)
+
+  estado EstadoCita @default(PENDIENTE)
+
+  motivo String?
+  notas  String?
+
+  precio   Float?
+  anticipo Float?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  clienteId Int
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  tatuajeId Int?
+  tatuaje Tatuaje? @relation(fields: [tatuajeId], references: [id], onDelete: SetNull)
+}
+
+model Tatuaje {
+  id Int @id @default(autoincrement())
+
+  nombre      String
+  descripcion String?
+
+  estilo String?
+  zona   String?
+
+  precio   Float?
+  anticipo Float? @default(0)
+
+  estado EstadoTatuaje @default(PENDIENTE)
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  clienteId Int
+  cliente Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  citas    Cita[]
+  pagos    Pago[]
+  fotos    Foto[]
+  sesiones SesionTatuaje[]
+}
+
+model SesionTatuaje {
+  id Int @id @default(autoincrement())
+
+  fecha DateTime
+
+  horas Float?
+
+  notas String?
+
+  precio Float?
+
+  creadoEn DateTime @default(now())
+
+  tatuajeId Int
+  tatuaje Tatuaje @relation(fields: [tatuajeId], references: [id], onDelete: Cascade)
+}
+
+model Pago {
+  id Int @id @default(autoincrement())
+
+  monto Float
+
+  tipo TipoPago
+
+  fecha DateTime @default(now())
+
+  notas String?
+
+  tatuajeId Int
+  tatuaje Tatuaje @relation(fields: [tatuajeId], references: [id], onDelete: Cascade)
+}
+
+model Foto {
+  id Int @id @default(autoincrement())
+
+  url String
+
+  descripcion String?
+
+  creadoEn DateTime @default(now())
+
+  tatuajeId Int
+  tatuaje Tatuaje @relation(fields: [tatuajeId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id String @id @default(cuid())
+
+  nombre String
+
+  email String @unique
+
+  emailVerified DateTime?
+
+  image String?
+
+  password String
+
+  rol RolUsuario @default(RECEPCION)
+
+  creadoEn DateTime @default(now())
+
+  actualizadoEn DateTime @updatedAt
+
+  accounts Account[]
+
+  sessions Session[]
+}
+
+model Account {
+  id String @id @default(cuid())
+
+  userId String
+
+  type String
+
+  provider String
+
+  providerAccountId String
+
+  refresh_token String?
+
+  access_token String?
+
+  expires_at Int?
+
+  token_type String?
+
+  scope String?
+
+  id_token String?
+
+  session_state String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id String @id @default(cuid())
+
+  sessionToken String @unique
+
+  userId String
+
+  expires DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+
+  token String @unique
+
+  expires DateTime
+
+  @@unique([identifier, token])
+}
+
+enum EstadoCita {
+  PENDIENTE
+  CONFIRMADA
+  FINALIZADA
+  CANCELADA
+}
+
+enum EstadoTatuaje {
+  PENDIENTE
+  EN_PROCESO
+  PAUSADO
+  TERMINADO
+  CANCELADO
+}
+
+enum TipoPago {
+  ANTICIPO
+  ABONO
+  LIQUIDACION
+}
+
+enum RolUsuario {
+  ADMIN
+  TATUADOR
+  RECEPCION
+}

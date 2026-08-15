@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Cliente {
+  id                Int       @id @default(autoincrement())
+  nombre            String
+  telefono          String    @unique
+  email             String?
+  fechaNacimiento   DateTime?
+  instagram         String?
+  direccion         String?
+  alergias          String?
+  enfermedades      String?
+  notas             String?
+
+  creadoEn          DateTime  @default(now())
+  actualizadoEn     DateTime  @updatedAt
+
+  citas             Cita[]
+}
+
+model Cita {
+  id            Int         @id @default(autoincrement())
+
+  fecha         DateTime
+  duracion      Int         @default(120)
+
+  estado        EstadoCita  @default(PENDIENTE)
+
+  motivo        String?
+  notas         String?
+
+  precio        Float?
+  anticipo      Float?
+
+  creadoEn      DateTime    @default(now())
+  actualizadoEn DateTime    @updatedAt
+
+  clienteId     Int
+  cliente       Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+enum EstadoCita {
+  PENDIENTE
+  CONFIRMADA
+  FINALIZADA
+  CANCELADA
+}
